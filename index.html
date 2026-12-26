@@ -1,0 +1,375 @@
+<!doctype html><html lang=en><meta charset=utf-8><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#080809"><title>JEE Tree • Black</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#202d43;background:#f7f9fc radial-gradient(#dce3ed .8px,transparent .9px) 0 0/17px 17px;font:15px/1.4 system-ui,sans-serif}
+button,input{font:inherit;color:inherit}button{border:none;cursor:pointer;background:none;padding:0}button:focus-visible,input:focus-visible{outline:3px solid #ec9d32}
+header,.flex,nav{display:flex;align-items:center;justify-content:space-between;gap:10px}header{background:white;border-bottom:1px solid #dfe6f0;padding:15px 4%;position:sticky;top:0;z-index:5}.brand{font-weight:800;font-size:20px;letter-spacing:-.7px;display:flex;align-items:center;gap:9px}.brand svg{background:#172d47;border-radius:10px}header button:not(.brand),nav button,.pill{border:1px solid #d9e1ec;background:white;padding:9px 15px;font-size:14px;font-weight:600;border-radius:10px}nav{max-width:1050px;margin:18px auto 0;padding:0 16px;font-size:13px;color:#52627a}button:disabled{opacity:.4;cursor:default}
+#tree{max-width:1140px;margin:auto;padding:20px 22px 30px;position:relative;text-align:center}#lines{position:absolute;top:0;left:0;pointer-events:none;overflow:visible}
+.level{display:flex;align-items:stretch;justify-content:center;gap:18px;position:relative;margin-top:47px}.level:first-of-type{margin:0}.level.fork{margin-top:32px}.cluster{flex:1;min-width:0;display:flex;justify-content:center;gap:12px}.node{width:100%;max-width:224px;min-width:0;position:relative;background:white;border:1.5px solid var(--edge,#bccadc);border-radius:16px;box-shadow:0 3px 6px #243b5909;padding:15px 10px;font-size:15px;font-weight:650;line-height:1.3;overflow-wrap:anywhere;transition:background .15s,box-shadow .15s}
+.node:hover,.pill:hover,header button:not(.brand):hover,nav button:enabled:hover{box-shadow:0 0 0 3px var(--soft,#e3ebf5);border-color:var(--color,#8398b4)}
+small{display:block;font-size:12px;font-weight:500;color:#617086;margin-top:5px}.tag{font-size:11px;font-weight:750;letter-spacing:1.4px;text-transform:uppercase;color:var(--color,#566781);margin-bottom:6px}
+.physics{--color:#2356bc;--edge:#a9c4f4;--soft:#e7efff}.chemistry{--color:#08715f;--edge:#93d9c8;--soft:#ddf6ed}.mathematics{--color:#7844aa;--edge:#d1b1ee;--soft:#f2e8ff}
+.active,.subject{background:var(--soft);border-color:var(--color);color:var(--color)}.active{box-shadow:0 0 0 3px var(--soft)}.root{background:#182e49;color:white;max-width:240px;font-size:23px;letter-spacing:-.6px;padding:16px 22px;border:0;box-shadow:0 6px 16px #263e5d22}.root .tag{color:#98e2cf}.subject{font-size:19px;padding:18px 5px}.subject svg{display:block;margin:0 auto 9px;width:38px;height:38px}.subject small,.active small{color:inherit;opacity:.85}.level.subjects .node{max-width:250px}.fork .node{max-width:132px}
+.more:after{content:'+';position:absolute;bottom:-11px;left:calc(50% - 11px);height:20px;width:20px;border-radius:50%;border:1px solid var(--edge);background:white;color:var(--color);font:600 16px/19px system-ui}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));max-width:655px;margin-inline:auto;gap:16px 52px}.grid .node{max-width:none}.grid .node:nth-child(odd):last-child{grid-column:1/-1;width:calc(50% - 26px)}
+.grid .more:after{bottom:calc(50% - 11px);left:auto;right:-11px}.grid .more:nth-child(even):after{left:-11px}
+.action{font-weight:700;color:white;background:var(--color,#173550);padding:12px 18px;border-radius:11px}.detail{max-width:560px;padding:21px;text-align:left;font-weight:400;line-height:1.5;overflow-wrap:normal}.detail h2{font-size:21px;margin:6px 0 14px}.detail p{font-weight:500}.detail .flex{justify-content:flex-start;flex-wrap:wrap}.links{margin-top:14px}.links button{display:block;text-align:left;margin:8px 0;color:var(--color);text-decoration:underline;text-underline-offset:3px}.finish{background:#e3f8ef;color:#14654d;border-color:#8ad3b6}.hint,footer{text-align:center;color:#617086;font-size:13px;padding:12px 18px}footer{padding:18px 16px 45px;font-size:12px}.hint{font-size:14px;margin-top:12px}.hint b{color:#243d61}.check{color:#08715f}
+dialog{width:min(94%,530px);max-height:83dvh;overflow:auto;border:0;border-radius:22px;padding:20px;color:inherit}dialog::backdrop{background:#122a4666}#q{width:86%;padding:12px;border:1px solid #afbdcf;border-radius:10px;font-size:16px}.result{width:100%;display:block;text-align:left;border-bottom:1px solid #e3eaf2;padding:13px 5px;font-weight:600}.result:hover{background:#f4f7fb}dialog .flex button{padding:8px}.route{max-width:330px}.route.goal{background:#162f4c;color:white}.goal .tag,.goal small{color:#bce9da}.compact{margin-top:30px}.note{color:#586a83;font-size:13px}.muted{opacity:.78}
+@media(max-width:720px){header{padding:12px}.brand{font-size:17px;gap:6px}.brand svg{width:30px;height:30px}header button:not(.brand),nav button,.pill{font-size:13px;padding:9px 11px}nav{font-size:12px;margin:12px auto 0;padding:0 12px}#tree{padding:18px 10px 26px}.level{gap:7px;margin-top:40px}.node{font-size:13px;padding:14px 6px;border-radius:13px}.subject{font-size:clamp(12px,3.38vw,17px);padding:14px 1px}.subject svg{width:30px;height:30px}.root{font-size:20px;max-width:185px}.fork .node{font-size:13px;padding:11px 0}.fork .node small{display:none}.cluster{gap:4px}.grid{gap:14px 36px}.grid .node{padding:14px 11px}.grid .node:nth-child(odd):last-child{width:calc(50% - 18px)}.detail{padding:17px;font-size:15px}.detail h2{font-size:19px}.tag{font-size:10px;letter-spacing:1px}small{font-size:11px}.compact{margin-top:28px}.level.subjects{gap:6px}.hint{font-size:13px}.route{max-width:270px}.wide{display:none}}
+nav{position:sticky;top:var(--head);z-index:4;background:#f7f9fcf5;margin:0 auto;padding-top:10px;padding-bottom:10px}header{box-shadow:0 1px 0 #e4ebf3}.node.active{font-weight:750}.fork .cluster:only-child{max-width:320px}
+:root{color-scheme:dark;--gold:#f6c76d;--color:var(--gold);--edge:#484849;--soft:#28231b;--ease:cubic-bezier(.2,.75,.25,1)}
+body{min-height:100svh;padding-bottom:98px;background:#080809;color:#efefef;letter-spacing:-.015em;-webkit-font-smoothing:antialiased;overflow-anchor:none}
+body:before{content:'';position:fixed;inset:0;z-index:-1;background:radial-gradient(#ffffff12 .8px,transparent 1px) center/22px 22px;mask-image:linear-gradient(transparent,#000 23%,#000 75%,transparent)}
+header{background:#080809ed;backdrop-filter:blur(18px);border-bottom:1px solid #202022;box-shadow:none;padding:16px 4%}
+.brand{font-size:19px;letter-spacing:-.65px;font-weight:650}.brand svg{background:none;width:29px;height:29px}
+button{touch-action:manipulation;-webkit-tap-highlight-color:transparent;transition:background .2s,color .2s,transform .2s var(--ease),border-color .2s}
+header button:not(.brand),nav button,.pill{display:inline-flex;align-items:center;justify-content:center;gap:8px;background:#171719;border:1px solid #303032;color:#e6e6e7;font-weight:500;border-radius:12px;font-size:14px;padding:10px 16px}
+header .flex button:first-child{background:none;border-color:transparent;color:#c6c6c8}
+button svg{flex-shrink:0}
+nav{position:fixed;z-index:5;top:auto;bottom:max(18px,env(safe-area-inset-bottom));width:min(402px,calc(100% - 26px));left:50%;transform:translateX(-50%);background:#171719ed;border:1px solid #343435;border-radius:20px;box-shadow:0 9px 38px #000a;backdrop-filter:blur(20px);padding:7px;gap:6px}
+nav button{background:none;border:0;font-size:13px;min-height:44px;padding:0 12px;gap:6px}#score{flex:1;max-width:142px;text-align:center;color:#c0c0c2;font-variant-numeric:tabular-nums;font-size:12px;letter-spacing:0}
+#score:after{content:'';display:block;margin:6px auto 0;height:3px;background:linear-gradient(to right,var(--gold) var(--pct),#38383b var(--pct));border-radius:4px}
+#tree{padding-top:clamp(38px,9svh,108px);padding-bottom:25px;max-width:1020px}
+.physics,.chemistry,.mathematics{--color:#f6c76d;--edge:#484849;--soft:#292319}
+.node{background:linear-gradient(155deg,#1c1c1e,#121213);color:#eeeef0;border:1px solid #363638;border-radius:17px;box-shadow:0 4px 12px #0003,inset 0 1px 0 #ffffff03;letter-spacing:-.02em;font-weight:550;transition:transform .22s var(--ease),border-color .22s,box-shadow .22s;scroll-margin:98px 0}
+.node small,.subject small,.active small{color:#a1a1a6;font-weight:400;letter-spacing:0;opacity:1}
+.node.root{background:#181714;border:1px solid #685639;border-radius:22px;max-width:185px;padding:17px 12px 18px;font-weight:600;font-size:27px;line-height:1.12;letter-spacing:-.8px;box-shadow:0 0 0 5px #f6c76d06,0 0 55px #f6c76d08}
+.root .tag,.tag{color:#aaa9a5;font-size:10px;font-weight:600;letter-spacing:1.5px}.root .tag,.detail .tag,.active .tag{color:var(--gold)}.root .tag:before{content:'';display:inline-block;height:6px;width:6px;border-radius:50%;background:var(--gold);margin:0 7px 1px 0}
+.level.subjects .node{max-width:226px;font-weight:560;letter-spacing:-.03em;padding:21px 3px 20px}.subject svg{color:#e0e0df;stroke-width:1.65;width:35px;height:35px;margin-bottom:13px}
+.node.active,.node.goal,.node.finish{background:#221e16;border:1px solid #bd9651;box-shadow:0 0 0 3px #f6c76d0c;color:#ffe0a4;font-weight:600}.active svg,.links button,.check,.goal .tag,.goal small{color:var(--gold)}.muted{opacity:.72}
+.level{margin-top:52px}.level.subjects{margin-top:66px}.level.fork{margin-top:45px}.compact{margin-top:33px}.fork .node{max-width:125px;font-size:14px;padding:15px 3px 18px}.fork .node small{font-size:11px}.more:after{background:#212123;color:#c2c2c3;border-color:#424244;font-size:15px;line-height:19px}
+.node:hover,.pill:hover,header button:not(.brand):hover,nav button:enabled:hover{box-shadow:none;border-color:#424244}
+@media(hover:hover){button.node:hover{border-color:#b99a61;transform:translateY(-2px);box-shadow:0 7px 20px #0005}button.node:hover:after{color:var(--gold);border-color:#af9157}nav button:enabled:hover,header button:not(.brand):hover,.pill:hover{background:#272729;color:white}}
+button:active:enabled,.node:active:enabled{transform:scale(.97);transition-duration:.09s}
+.hint{color:#97979d;font-size:14px;margin:12px auto 0;padding:15px 10px}.hint b{font-weight:500;color:#c0c0c3}footer{color:#949497;font-size:12px;padding:12px}.action{color:#19150e;background:var(--gold);font-size:14px;font-weight:600}.detail{font-weight:400;padding:23px}.detail p{font-weight:400;line-height:1.65}.detail h2{font-weight:600}.detail .pill{padding:11px}
+dialog{background:#151516;color:#eee;border:1px solid #353537;box-shadow:0 24px 85px #000c;padding:21px;scrollbar-width:thin;scrollbar-color:#454547 transparent}dialog::backdrop{background:#000a;backdrop-filter:blur(5px)}#q{background:#0b0b0c;border:1px solid #39393b;width:100%;margin:12px 0;color:#fff}#q:focus{outline:1px solid #b99a61}.result{border-color:#29292b;font-weight:500}.result small{color:#a1a1a6}.result:hover{background:#212123}button:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+@media(max-width:720px){
+header{padding:11px 14px}.brand{font-size:17px}.brand svg{width:25px}.flex{gap:5px}header button:not(.brand){padding:9px 10px;gap:6px;font-size:13px}
+#tree{padding-top:clamp(34px,8svh,76px);padding-inline:11px}.node.root{max-width:148px;font-size:24px;padding:15px 8px}.level.subjects .node{font-size:clamp(12px,3.36vw,17px);padding:18px 0 16px}.level.subjects{margin-top:53px}.level.fork{margin-top:37px}.subject svg{width:29px;height:29px;margin-bottom:11px}.subject small{font-size:10px}.node{border-radius:13px}.fork .node{padding:14px 1px 16px;font-size:13px}.level{margin-top:41px}.compact{margin-top:30px}.hint{font-size:13px}.detail{padding:18px}.detail .flex{gap:9px}nav button{font-size:13px;padding:0 10px}nav{bottom:max(13px,env(safe-area-inset-bottom))}}
+@media(max-width:370px){header .flex button svg{display:none}nav button{padding:0 6px}.brand{gap:4px}header{padding-inline:10px}.level.subjects .node{font-size:12px}}
+@media(prefers-reduced-motion:no-preference){dialog[open]{animation:appear .2s var(--ease)}@keyframes appear{from{opacity:0;transform:translateY(10px)}}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+.yearShort{display:none}@media(max-width:720px){.yearLong{display:none}.yearShort{display:inline}}</style>
+<header><button class=brand onclick="home()"><svg width="35" height="35" viewBox="0 0 36 36"><path d="M18 9V18H8V26M18 18H28V26M18 18V26" stroke="white" fill="none" stroke-width="2"/><g fill="#f6c76d"><circle cx="18" cy="9" r="4"/><circle cx="8" cy="26" r="3"/><circle cx="18" cy="26" r="3"/><circle cx="28" cy="26" r="3"/></g></svg>JEE Tree</button><div class=flex><button onclick="lookup()"><svg width="17" height="17" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" fill="none" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>Search</button><button onclick="lookup(true)"><svg width="17" height="17" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" fill="none" aria-hidden="true"><circle cx="5" cy="18" r="2.5"/><circle cx="19" cy="6" r="2.5"/><path d="M7.5 18h9a3 3 0 0 0 0-6h-9a3 3 0 0 1 0-6h9"/></svg>Study path</button></div></header>
+<nav><button id=back onclick="undo()"><svg width="17" height="17" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" fill="none" aria-hidden="true"><path d="M20 12H4m7-7-7 7 7 7"/></svg>Back</button><span id=score></span><button onclick="home()"><svg width="17" height="17" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" fill="none" aria-hidden="true"><path d="M3 11 12 3 21 11M5 10v11h14V10M10 21v-7h4v7"/></svg>Home</button></nav>
+<main id=tree></main><div class=hint id=hint></div><footer id=foot></footer>
+<dialog><div class=flex><strong id=title></strong><button onclick="dlg.close()" aria-label=Close>✕</button></div><input type=search id=q aria-label=Search><div id=results></div></dialog>
+<script>
+const raw=`#Physics
+@11 Foundations
+u Units & measurements||SI units,Dimensional formulae,Dimensional analysis|Significant figures,Least count,Error propagation
+v Vectors & maths tools||Components,Unit vectors,Vector addition|Dot product,Cross product,Graph slopes and areas
+k Kinematics|v1 ?u1|Displacement and velocity,Acceleration,Motion graphs,Uniform acceleration|Projectile motion,Relative velocity,River and rain problems
+@11 Mechanics
+n Laws of motion|k2 v1|Newton’s three laws,Free-body diagrams,Normal reaction,Tension|Static and kinetic friction,Connected bodies,Pulleys,Pseudo force
+w Work, energy & power|n2 v4|Work by a constant force,Variable force graphs,Work–energy theorem|Potential energy,Spring energy,Energy conservation,Power
+c Circular motion|n2 k2 ?w6|Angular speed,Centripetal acceleration,Radial force balance|Banked roads,Conical pendulum,Vertical circles
+p Centre of mass & collisions|n1 w3|Centre of mass,Linear momentum,Impulse|Momentum conservation,Coefficient of restitution,Elastic and inelastic collisions
+r Rotational motion|c1 p1 w6 ?v5|Angular kinematics,Torque,Moment of inertia,Parallel and perpendicular axes|Rotational kinetic energy,Angular momentum,Angular momentum conservation,Rolling without slipping,Static equilibrium
+g Gravitation|c3 w4|Universal gravitation,Field and superposition,Variation of g|Gravitational potential,Escape speed,Satellite orbits,Kepler’s laws
+s Elasticity|n2 ?w3|Stress and strain,Hooke’s law,Young’s modulus|Bulk and shear moduli,Stress–strain graph,Elastic energy
+f Fluid mechanics|n2 w6|Pressure and depth,Pascal’s law,Buoyancy,Continuity equation|Bernoulli’s principle,Viscosity and Stokes’ law,Terminal speed,Surface tension and capillarity
+@11 Heat & waves
+t Thermal properties|u1|Temperature scales,Thermal expansion,Specific heat|Calorimetry and latent heat,Conduction and convection,Thermal radiation
+h Thermodynamics|t3 w2|Ideal gas equation,PV diagrams,Internal energy,First law|Isothermal processes,Adiabatic processes,Heat capacities,Second law
+j Kinetic theory of gases|h1 ?p6|Molecular collisions,Pressure of an ideal gas,RMS speed|Temperature and kinetic energy,Equipartition,Mean free path
+o Oscillations (SHM)|n2 w5 ?c1|Restoring force,Displacement and phase,Velocity and acceleration|Spring systems,Simple pendulum,Energy in SHM
+a Mechanical waves|o2|Wave equation,Speed on a string,Sound waves|Superposition,Standing waves,Organ pipes,Beats,Doppler effect
+@12 Electricity & magnetism
+e Electric charges & fields|v3 n2 ?g2|Coulomb’s law,Field superposition,Continuous distributions|Electric dipole,Electric flux,Gauss’s law and symmetry
+b Potential & capacitance|e2 w4|Potential difference,Equipotential surfaces,Electrostatic energy|Parallel plate capacitor,Dielectrics,Capacitor networks,Stored energy
+i Current electricity|b1|Drift velocity,Ohm’s law,Resistivity,Series and parallel circuits|Cells and internal resistance,Kirchhoff’s laws,Wheatstone and metre bridges,Joule heating
+m Moving charges & magnetism|i1 c3 v5 ?r2|Lorentz force,Charged particle trajectories,Biot–Savart law,Ampère’s law|Force on a wire,Parallel currents,Torque on a loop,Moving coil galvanometer
+d Magnetism & matter|m7 ?e4|Magnetic moment,Bar magnet as dipole,Field on axis and equator|Diamagnetism,Paramagnetism,Ferromagnetism
+l Electromagnetic induction|m3 i6 ?e5|Magnetic flux,Faraday’s law,Lenz’s law,Motional EMF|Self inductance,Mutual inductance,Energy in an inductor
+q Alternating current|l5 b4 ?o2|Sinusoidal EMF,RMS values,Phasors,Reactance|Series LCR circuit,Resonance,Power factor,Transformers
+z Electromagnetic waves|l2 e2 ?a1|Displacement current,Oscillating fields,Transverse nature|Wave speed,Spectrum order,Uses of each band
+@12 Optics & modern physics
+y Ray optics|?v1|Reflection and mirrors,Snell’s law,Total internal reflection,Prisms|Spherical refraction,Lens formula,Lens combinations,Microscopes and telescopes
+x Wave optics|a4 ?y2|Huygens’ principle,Coherent sources,Path and phase difference|Young’s double slit (YDSE),Fringe width,Single slit diffraction,Polarisation
+du Dual nature|w3 ?z5|Photon energy,Photoelectric effect,Work function|Stopping potential,Photoelectric graphs,de Broglie wavelength
+at Atoms|e1 c3 ?du1 ?r6|Rutherford scattering,Bohr postulates,Quantised angular momentum|Orbit radius,Energy levels,Hydrogen spectrum
+nu Nuclei|?at1|Nuclear size,Isotopes and isobars,Mass defect|Binding energy curve,Fission,Fusion,Radioactive decay
+se Semiconductors|i2 ?at5|Energy bands,Intrinsic and extrinsic materials,p–n junction,Diode characteristics|Rectifiers,LED and photodiode,Zener regulation,Logic gates
+ex Experimental skills|u5 ?i7 ?y6|Vernier callipers,Screw gauge,Simple pendulum,Resonance column|Calorimetry,Lens and mirror experiments,Metre bridge,Diode plots
+#Chemistry
+@11 Foundations
+mo Mole concept||Atomic and molecular masses,Avogadro constant,Mole conversions,Empirical formula|Balancing equations,Stoichiometry,Limiting reagent,Concentration units
+as Atomic structure||Electromagnetic radiation,Bohr model,Hydrogen spectrum,Wave–particle duality|Uncertainty principle,Quantum numbers,Orbital shapes,Electronic configuration
+pe Periodicity|as8|Groups and periods,Effective nuclear charge,Atomic and ionic radii|Ionisation energy,Electron gain enthalpy,Electronegativity
+bo Chemical bonding|pe6 as8|Lewis structures,Formal charge,Ionic bonding,VSEPR shapes,Hybridisation|Resonance,Molecular orbital theory,Bond order,Dipole moment,Hydrogen bonding
+@11 Physical chemistry
+re Redox reactions|mo5|Oxidation numbers,Oxidants and reductants,Disproportionation|Half reactions,Acidic and basic balancing,Equivalent mass
+th Chemical thermodynamics|mo6|State functions,Heat and work,First law,Enthalpy|Hess’s law,Bond enthalpy,Entropy,Gibbs energy
+eq Chemical equilibrium|mo8 ?th8|Reversible reactions,Law of mass action,Kc and Kp|Reaction quotient,Le Chatelier’s principle,Free energy and equilibrium
+io Ionic equilibrium|eq3 mo8|Acid–base theories,Ka and Kb,pH and pOH,Weak electrolytes|Common ion effect,Buffers,Salt hydrolysis,Solubility product
+@11 Organic & inorganic basics
+pb p-Block • groups 13–14|pe4 bo4|Valence configurations,Oxidation states,Inert pair effect|Anomalous boron,Carbon and catenation,Group trends
+go Organic principles (GOC)|bo5 bo6|Functional groups,IUPAC nomenclature,Bond fission,Electrophiles and nucleophiles|Inductive effect,Resonance and mesomeric effect,Hyperconjugation,Intermediate stability,Acidity and basicity
+is Isomerism|go2 bo4|Chain and position isomers,Functional isomers,Metamerism|Geometrical isomerism,Chirality,Enantiomers and diastereomers,Conformations
+hy Hydrocarbons|go8 is4|Alkanes and halogenation,Alkene addition,Markovnikov and peroxide effects,Alkyne acidity|Ozonolysis,Aromaticity,Benzene substitution,Directing effects
+pu Purification & analysis|mo4 ?go1|Crystallisation,Sublimation,Distillation,Extraction|Chromatography,Element detection,Quantitative analysis
+@12 Physical chemistry
+so Solutions|mo8 ?bo10|Mole fraction and molality,Henry’s law,Raoult’s law,Ideal and nonideal mixtures|Vapour pressure lowering,Boiling and freezing shifts,Osmotic pressure,Van ’t Hoff factor
+el Electrochemistry|re4 th8 ?eq4|Galvanic cells,Electrode potentials,Nernst equation,Cell EMF and Gibbs energy|Conductivity,Kohlrausch’s law,Electrolysis,Batteries and fuel cells
+ki Chemical kinetics|mo8|Rate expressions,Order and molecularity,Rate constant units|Zero order law,First order law,Half-life,Arrhenius equation,Catalysis
+@12 Inorganic chemistry
+pc p-Block • groups 15–18|pe4 bo4 ?pb3|Nitrogen family,Oxygen family,Halogens,Noble gases|First element anomalies,Oxidation state trends,Hydride and oxide trends
+df d- and f-Block|as8 pe4 ?re1|Transition configurations,Variable oxidation states,Colour and magnetism|Permanganate and dichromate,Lanthanoid contraction,Actinoids
+co Coordination compounds|df2 bo5|Ligands and denticity,Coordination number,Nomenclature,Isomerism|Valence bond theory,Crystal field splitting,Spin and magnetism,Stability and applications
+@12 Organic & practical
+ha Haloalkanes & haloarenes|go4 hy7 ?is5|Carbon–halogen bond,Preparation,SN1 mechanism,SN2 mechanism|Stereochemical outcomes,Elimination,Aryl halide reactivity,Grignard reagents
+al Alcohols, phenols & ethers|ha4 go9|Alcohol preparation,Oxidation,Dehydration,Phenol acidity|Phenol substitution,Reimer–Tiemann reaction,Williamson synthesis,Ether cleavage
+ca Aldehydes & ketones|al2 go4|Carbonyl polarity,Nucleophilic addition,Grignard addition,Reduction and oxidation|Aldol condensation,Cannizzaro reaction,Haloform reaction,Tollens and Fehling tests
+ac Carboxylic acids|ca4 go9|Preparation,Resonance of carboxylate,Acidity trends|Esterification,Reduction,Decarboxylation,HVZ reaction
+am Amines|go9 ha4|Classification,Preparation,Basicity order,Identification tests|Diazotisation,Diazonium substitutions,Azo coupling
+bi Biomolecules|go1 ?ca2 ?am1|Glucose and fructose,Disaccharides,Polysaccharides|Amino acids,Peptide bonds,Protein structure,Vitamins,DNA and RNA
+pr Practical chemistry|re5 io8 ?pu6|Salt analysis,Flame tests,Acid–base titration,Redox titration|Functional group tests,Organic preparations,Enthalpy experiments,Reaction rate experiments
+#Mathematics
+@11 Algebra & functions
+st Sets||Notation and subsets,Power sets,Intervals|Set operations,Complements,Venn diagrams
+ba Algebra toolkit|?st3|Indices and surds,Logarithm laws,Factorisation|Modulus,Inequalities,Sign charts
+fn Relations & functions|st4 ba5|Cartesian products,Relations,Domain and range,Function graphs|Even and odd functions,One-to-one and onto,Composition,Inverse functions
+qu Quadratic equations|ba3|Completing the square,Discriminant,Nature of roots,Sum and product of roots|Graph of a quadratic,Location of roots,Quadratic inequalities
+tr Trigonometry|fn4|Radians and unit circle,Standard values,Identities,Compound angles|Multiple angles,Sum to product,Trigonometric equations,Periodicity
+cm Complex numbers|qu2 tr1|Powers of i,Arithmetic,Conjugate,Modulus|Argand plane,Argument,Polar form,Geometric loci
+sq Sequences & series|ba3|Arithmetic progression,Geometric progression,AM and GM|Finite sums,Infinite GP,Telescoping sums
+@11 Counting & data
+pn Permutations & combinations||Addition and multiplication rules,Factorials,Permutations,Repeated objects|Combinations,Restrictions,Distribution problems
+bt Binomial theorem|pn5|Binomial expansion,General term,Middle terms|Coefficient extraction,Independent term,Binomial identities
+stt Statistics||Frequency tables,Mean,Median and mode|Mean deviation,Variance,Standard deviation
+prob Probability basics|st4 pn5|Sample space,Events,Equally likely outcomes|Complement rule,Addition theorem,Mutually exclusive events
+@11 Coordinate geometry
+li Straight lines|ba3 ?tr4|Distance and section formula,Slope,Line equations|Angle between lines,Point to line distance,Concurrency
+ci Circles|li5 qu2|Centre and radius,General equation,Line intersections|Tangency condition,Chord length,Common chord
+pa Parabola|li5 qu2|Focus and directrix,Standard forms,Latus rectum|Parametric points,Line intersections,Tangents and normals
+ell Ellipse & hyperbola|li1 qu2 ?pa1|Foci and eccentricity,Standard ellipse,Major and minor axes|Standard hyperbola,Asymptotes,Parametric forms,Tangency
+xyz Introduction to 3D|li1|Coordinate axes,Octants,Projection onto planes|Distance in space,Section formula,Centroid
+@11 Calculus basics
+lm Limits & derivatives|fn3 tr3 ?qu1|One-sided limits,Factorisation and cancellation,Rationalisation,Standard limits|First principles,Power rule,Trigonometric derivatives,Product and quotient rules
+@12 Functions & algebra
+rf Advanced relations & functions|fn6|Reflexivity,Symmetry,Transitivity,Equivalence relations|Bijective maps,Composite domains,Inverse graphs
+it Inverse trigonometry|tr8 fn8|Restricted domains,Principal values,Graphs|Composition identities,Sum and difference formulae,Equations
+ma Matrices|ba3|Order and types,Addition,Matrix multiplication|Transpose,Symmetric and skew matrices,Elementary operations
+de Determinants|ma3|Minor and cofactor,Expansion,Row and column properties|Area of triangle,Adjoint and inverse,Linear systems,Consistency
+@12 Calculus
+cd Continuity & differentiability|lm5 fn7 ?it2|Continuity at a point,Piecewise functions,Left and right derivatives,Chain rule|Implicit differentiation,Logarithmic differentiation,Parametric derivatives,Inverse trig derivatives,Second derivatives
+ad Applications of derivatives|cd4 ?qu7|Rates of change,Tangents and normals,Increasing and decreasing intervals|Critical points,First derivative test,Second derivative test,Optimisation
+in Indefinite integration|cd4 tr3 ?it2|Standard antiderivatives,Substitution,Trig integrals|Partial fractions,Integration by parts,Completing the square
+di Definite integration|in2 ?fn5|Bounds and orientation,Fundamental theorem,Change of variable|Reflection property,Symmetry and periodicity,Piecewise integrals
+ar Area under curves|di2 li3 ?ci1 ?pa2|Sketching regions,Finding intersections,Choosing the axis|Upper minus lower,Right minus left,Splitting at crossings
+dx Differential equations|in5 cd5|Order and degree,General and particular solutions,Separation of variables|Homogeneous equations,Linear equations,Integrating factor,Initial conditions
+@12 Vectors & probability
+ve Vector algebra|xyz4 ?tr3|Components and magnitude,Unit vectors,Linear combinations|Dot product,Projection,Cross product,Area of a parallelogram
+td 3D geometry|ve4 ve6 xyz5|Direction cosines,Direction ratios,Vector and Cartesian lines|Angle between lines,Skew lines,Shortest distance
+cp Conditional probability|prob5 ?bt2|Conditional events,Multiplication rule,Independence|Total probability,Bayes’ theorem,Random variables,Probability distributions,Bernoulli trials
+`, $=s=>document.querySelector(s),dlg=$('dialog'),db={},subs=[],mem={},trail=[];
+let sub,group,year,id='r',openGroup,expanded=true,match='',checks={},saved=true;
+for(let line of raw.trim().split('\n')){
+if(line[0]=='#'){sub=line.slice(1);subs.push(sub);continue}
+if(line[0]=='@'){year=line.slice(1,3);group=line.slice(4);continue}
+let [head,req,a,b]=line.split('|'),key=head.split(' ')[0],name=head.slice(key.length+1);
+if(db[key])throw Error(key);
+db[key]={key,name,group,year,sub,a:a.split(','),b:b.split(','),all:(a+','+b).split(','),req:req.split(' ').filter(Boolean).map(x=>({key:x.match(/[a-z]+/)[0],i:+x.match(/\d+/)[0]-1,opt:x.startsWith('?')}))};mem[sub]??=key
+}
+const list=Object.values(db),join=(a,f)=>a.map(f).join(''),count=d=>d.all.filter((_,i)=>checks[d.key+i]).length,done=d=>count(d)==d.all.length;
+try{checks=JSON.parse(localStorage.atlasJ1||'{}');localStorage.atlasJ1=JSON.stringify(checks)}catch{saved=false}
+
+const problems=Object.fromEntries(`u|A radius has 2% uncertainty. What is the approximate percentage uncertainty in the area of the circle?|4%. The radius is squared in πr².
+v|Two perpendicular vectors have lengths 3 and 4. What is the length of their sum?|5, from √(3² + 4²).
+k|A ball is thrown upwards at 20 m/s. Take g = 10 m/s². How high does it rise?|20 m. At the top v = 0, so h = u²/(2g).
+n|A 2 kg block accelerates at 3 m/s². What net force acts on it?|6 N along the acceleration, by F = ma.
+w|A spring of stiffness 200 N/m is stretched by 10 cm. How much energy does it store?|1 J, from ½kx² with x = 0.1 m.
+c|At a fixed radius, what happens to centripetal acceleration when speed doubles?|It quadruples because a = v²/r.
+p|A mass m moving at speed v sticks to a stationary mass 2m. Find their common speed.|v/3. Initial momentum mv equals 3m times the final speed.
+r|A solid disc rolls without slipping. What fraction of its total kinetic energy is rotational?|⅓. Using I = MR²/2 and ω = v/R gives rotational energy Mv²/4 and total energy 3Mv²/4.
+g|If an orbital radius quadruples, what happens to the circular orbital speed?|It halves since v = √(GM/r).
+s|A wire stretches 1 mm. Double its length while keeping material, area and load fixed. What is the new extension?|2 mm, since extension = FL/(AY).
+f|Water flows steadily through a pipe. The radius halves. How does speed change?|It quadruples. The area falls to one quarter and Av is constant.
+t|How much heat raises 0.5 kg of water by 4 K if c = 4200 J/(kg K)?|8400 J from Q = mcΔT.
+h|A gas absorbs 100 J and does 40 J of work. Find the change in internal energy.|+60 J. Subtract work done by the gas from heat absorbed.
+j|At what temperature will the RMS speed of a gas at 300 K double?|1200 K because RMS speed scales with √T.
+o|What happens to the period of a spring oscillator when its mass quadruples?|It doubles since T = 2π√(m/k).
+a|A string fixed at both ends is 1 m long. Wave speed is 120 m/s. Find the fundamental frequency.|60 Hz. The fundamental wavelength is twice the length.
+e|What is the electric field midway between two identical positive charges?|Zero. Their fields have equal magnitudes and opposite directions.
+b|A charged capacitor is disconnected. A dielectric of constant 3 fills it. What happens to its voltage?|It falls to one third. Charge stays fixed and capacitance triples.
+i|Find the equivalent resistance of 6 Ω and 3 Ω in parallel.|2 Ω. The conductances add to 1/2 S.
+m|A charged particle moves parallel to a magnetic field. Find the magnetic force.|Zero, since the cross product of parallel vectors vanishes.
+d|Which kind of material has a small negative magnetic susceptibility?|A diamagnetic material. Its induced magnetisation opposes the applied field.
+l|Flux per turn changes by 0.02 Wb in 0.1 s in a 50-turn coil. Find the magnitude of the average EMF.|10 V from N × ΔΦ/Δt.
+q|What is the impedance of a series LCR circuit at resonance?|R. Inductive and capacitive reactance cancel.
+z|Which has the longer wavelength in vacuum, microwaves or X-rays?|Microwaves. Their frequency is lower and λ = c/f.
+y|An object is 30 cm from a convex lens of focal length 10 cm. Where is the image?|15 cm on the other side. Use 1/v = 1/10 − 1/30.
+x|In YDSE, what happens to fringe spacing when slit separation doubles?|It halves because β = λD/d.
+du|Photons of energy 5 eV strike a metal with work function 2 eV. Find the stopping potential.|3 V. The maximum kinetic energy is 3 eV.
+at|In the Bohr model of hydrogen, find the ratio r₃/r₁.|9. Orbit radius scales with n².
+nu|What energy corresponds to a mass defect of 0.01 u? Use 931.5 MeV per u.|9.315 MeV by mass–energy equivalence.
+se|What are the majority carriers in a p-type semiconductor?|Holes, produced by acceptor doping.
+ex|A screw gauge has 0.5 mm pitch and 50 circular divisions. Find the least count.|0.01 mm, the pitch divided by the number of divisions.
+mo|For 2H₂ + O₂ → 2H₂O, mix 3 mol H₂ with 2 mol O₂. How much water forms?|3 mol. Hydrogen runs out first and reacts in a 1 to 1 mole ratio with the water formed.
+as|How many orbitals are possible in a 3d subshell?|Five. For ℓ = 2 there are five possible magnetic quantum numbers.
+pe|Which is larger, Na or Na⁺?|Na. The cation has lost its outermost shell.
+bo|Why is the shape of NH₃ pyramidal?|Three bonding pairs and one lone pair surround nitrogen. The atom positions form a trigonal pyramid.
+re|Find the oxidation number of Mn in MnO₄⁻.|+7, since x − 8 = −1.
+th|When is a reaction with positive ΔH and positive ΔS spontaneous at constant T and P?|When T exceeds ΔH/ΔS, making ΔG negative.
+eq|For N₂ + 3H₂ ⇌ 2NH₃, which way does compression shift equilibrium at constant temperature?|Towards ammonia, the side with fewer gas molecules.
+io|What is the pH of 0.001 M HCl under ideal dilute conditions?|3, from −log₁₀(0.001).
+pb|Which group 14 element shows the strongest inert pair effect among C, Si, Sn and Pb?|Pb. Its +2 state is particularly stable.
+go|Why is a benzyl carbocation stabilised?|Resonance spreads positive charge over the benzylic carbon and the aromatic ring.
+is|How many geometrical isomers does but-2-ene have?|Two, cis and trans. Each double-bond carbon carries two different groups.
+hy|What is the major product of adding HBr to propene without peroxides?|2-bromopropane via the more stable secondary carbocation.
+pu|A spot travels 3 cm and the solvent front travels 6 cm. Find the Rf value.|0.5, the ratio of the two distances.
+so|What is the molality of 0.2 mol of solute in 400 g of solvent?|0.5 mol/kg. Divide 0.2 by 0.4 kg.
+el|A cell has standard reduction potentials +0.34 V and −0.76 V. Find its standard galvanic EMF.|1.10 V. Subtract the lower reduction potential from the higher one.
+ki|What fraction of a first-order reactant remains after three half-lives?|1/8. Each half-life halves the remaining amount.
+pc|Why is the H₂O boiling point higher than that of H₂S?|Water molecules form strong intermolecular hydrogen bonds.
+df|Why is Zn²⁺ usually colourless in solution?|Its 3d subshell is full, so d–d transitions are unavailable.
+co|What is the coordination number of cobalt in [Co(en)₃]³⁺?|6. Each of the three ethylenediamine ligands binds through two donor atoms.
+ha|What happens to the configuration at a chiral centre in a direct SN2 displacement?|Backside attack inverts the geometry at that centre.
+al|Why is phenol more acidic than ethanol?|Resonance stabilises phenoxide. Ethoxide lacks that delocalisation.
+ca|Which undergoes self-aldol addition, ethanal or methanal?|Ethanal, because it has α-hydrogens.
+ac|Which is more acidic, chloroacetic acid or acetic acid?|Chloroacetic acid. Chlorine withdraws electron density and stabilises the carboxylate.
+am|Why is aniline less basic than methylamine?|In aniline the nitrogen lone pair is delocalised into the ring and less available for protonation.
+bi|Which bond connects amino acids in a protein chain?|A peptide bond, the amide linkage –CO–NH–.
+pr|20 mL of 0.1 M HCl neutralises 10 mL of NaOH solution. Find the NaOH concentration.|0.2 M. The acid and base react in a 1 to 1 mole ratio.
+st|Two sets contain 12 and 9 elements with 4 in common. How many are in the union?|17. Subtract the four double-counted elements from 21.
+ba|Solve the inequality ∣x − 2∣ < 3.|−1 < x < 5. Add 2 throughout −3 < x − 2 < 3.
+fn|Find the domain of 1/√(x − 2).|x > 2. The radicand must be positive since the root is in the denominator.
+qu|For what real k does x² − 6x + k have equal roots?|9. Set the discriminant 36 − 4k equal to zero.
+tr|Find sin 75° using two standard angles.|(√6 + √2)/4 by expanding sin(45° + 30°).
+cm|Find the modulus of (3 + 4i)/(1 − i).|5/√2. Divide the two moduli.
+sq|Sum the infinite GP 6 + 2 + 2/3 + …|9, from 6/(1 − 1/3).
+pn|How many distinct arrangements of LEVEL are there?|30. Divide 5! by 2! × 2! for the repeated letters.
+bt|Find the coefficient of x³ in (1 + 2x)⁵.|80, from ⁵C₃ × 2³.
+stt|What happens to variance if every observation is multiplied by 3?|It becomes nine times as large, since deviations are squared.
+prob|Two fair dice are rolled. Find the probability of a sum of 7.|1/6. Six of the 36 ordered outcomes work.
+li|Find the distance of the origin from 3x + 4y − 10 = 0.|2, from 10/√(9 + 16).
+ci|Find the centre of x² + y² − 6x + 4y − 3 = 0.|(3, −2). Complete both squares.
+pa|Find the focus of y² = 12x.|(3, 0), since 4a = 12.
+ell|Find the eccentricity of x²/25 + y²/9 = 1.|4/5. The focal distance from the centre is √(25 − 9) = 4.
+xyz|Find the distance between (1, 2, 3) and (3, 5, 9).|7, from √(4 + 9 + 36).
+lm|Find the limit of (x² − 4)/(x − 2) as x approaches 2.|4. Cancel the common factor for x ≠ 2, then evaluate x + 2.
+rf|Find the inverse of f(x) = 3x − 7 on the real numbers.|f⁻¹(x) = (x + 7)/3. Solve y = 3x − 7 for x.
+it|Find the principal value of arcsin(sin 5π/6).|π/6, since arcsin takes values in [−π/2, π/2].
+ma|Can a 2 × 3 matrix multiply a 3 × 4 matrix in that order? What size is the result?|Yes. The inner dimensions match and the result is 2 × 4.
+de|What happens to a determinant when two rows are exchanged?|Its sign reverses.
+cd|Differentiate sin(x²).|2x cos(x²) by the chain rule.
+ad|Where does x² − 4x + 7 attain its minimum on the real line?|At x = 2. The derivative vanishes and the second derivative is positive.
+in|Integrate 2x/(1 + x²) with respect to x.|ln(1 + x²) + C by substituting u = 1 + x².
+di|Evaluate the integral of x³ from −2 to 2.|Zero, since the function is odd and the interval symmetric.
+ar|Find the area between y = x and y = x² on [0, 1].|1/6. Integrate x − x² from 0 to 1.
+dx|Solve dy/dx = 2y with y(0) = 3.|y = 3e²ˣ by separation of variables and the initial condition.
+ve|Find the angle between (1, 1, 0) and (1, −1, 0).|90°. Their dot product is zero.
+td|A line has direction ratios 2, 3, 6. Find its positive direction cosines.|2/7, 3/7, 6/7. Divide by the direction vector’s length, 7.
+cp|A fair die shows an even number. What is the probability it exceeds 3?|2/3. Among 2, 4 and 6, two outcomes exceed 3.
+`.trim().split('\n').map(l=>{let [key,q,a]=l.split('|');return [key,{q,a}]}))
+const tree=$('#tree'),icons=[
+'<ellipse rx="18" ry="7"/><ellipse rx="18" ry="7" transform="rotate(60)"/><ellipse rx="18" ry="7" transform="rotate(-60)"/><circle r="2" fill="currentColor"/>',
+'<path d="M-7 -16H7M-4 -16V-5L-15 12Q-16 16 -11 16H11Q16 16 15 12L4 -5V-16M-9 4Q-5 1 0 4T9 4"/><circle cx="3" cy="9" r="1.5"/><circle cx="-3" cy="-1" r="1"/>',
+'<path d="M-16 14H17M-12 18V-17M-15 7Q0 7 4 -5T17 -16"/><circle cx="4" cy="-5" r="3" fill="white"/>']
+let path=[],target='',answer=false,options=[],which=false
+const color=s=>s.toLowerCase(),short=s=>s=='Mathematics'&&innerWidth<360?'Maths':s
+const reduced=matchMedia('(prefers-reduced-motion: reduce)')
+function motion(){return reduced.matches?'instant':'smooth'} function move(y){scrollTo({top:Math.max(0,y),behavior:reduced.matches?'instant':'smooth'})}
+function step(p,t='',keep=true){if(keep)trail.push([path,target,answer,scrollY]);path=p;target=t;answer=false;dlg.close();render();if(t||p.length<2)move(0);else{let row=tree.lastElementChild;move(row.offsetTop+tree.offsetTop-223)}}
+function home(){step([])}
+function undo(){if(!trail.length)return;let y;[path,target,answer,y]=trail.pop();render();move(y)}
+function choose(i){step(options[i])}
+function jump(k,i){let d=db[k],p=[d.sub,d.year,d.group,k];if(i!=null)p.push(i<d.a.length?0:1,i);step(p)}
+function storeProgress(){try{localStorage.atlasJ1=JSON.stringify(checks)}catch{saved=false}}
+function toggle(k,i){checks[k+i]=!checks[k+i];storeProgress();render()}
+function nextTopic(k,i){if(i+1<db[k].all.length)jump(k,i+1);else step([...path.slice(0,4),'test'])}
+function visitOrder(k,set=new Set()){if(set.has(k))return set;db[k].req.filter(r=>!r.opt).forEach(r=>visitOrder(r.key,set));set.add(k);return set}
+function render(){
+let before=new Map()
+if(!reduced.matches)tree.querySelectorAll('.node').forEach(el=>before.set(el.id,[el.offsetLeft,el.offsetTop+el.closest('.level').offsetTop,el.textContent]))
+
+options=[];let [s,y,g,k,b,i]=path,d=db[k],out='<svg id=lines aria-hidden=true></svg>',hint='',serial=0
+tree.className=color(s||db[target]?.sub||'')
+const row=(body,cls='')=>out+='<div class="level '+cls+'">'+body+'</div>'
+function node(label,desc,p,cls='',from='',key='',custom=''){
+let attr=custom||'choose('+ (options.push(p)-1)+')'
+return `<button class="node ${cls}" data-from="${from}" id="${key||'z'+ ++serial}" onclick="${attr}">${label}${desc?'<small>'+desc+'</small>':''}</button>`}
+const tag=t=>'<div class=tag>'+t+'</div>',box=(html,from,cls='')=>row(`<section class="node detail ${cls}" data-from="${from}" id="detail">${html}</section>`)
+const grid=n=>n>3?'grid':''
+if(target){
+let route=[...visitOrder(target)]
+row(node(tag('Start')+'Study path',route.length+' chapters · '+db[target].sub,[],'root','','root'))
+route.forEach((x,j)=>{let item=db[x];row(node(tag(j==route.length-1?'Goal · '+(j+1):'Step '+(j+1))+(done(item)?'✓ ':'')+item.name,'Class '+item.year+' · '+count(item)+'/'+item.all.length+' topics',[],'route '+(x==target?'goal':''),j?'r'+(j-1):'root','r'+j,`jump('${x}')`),'compact')})
+hint='Tap a chapter to open its branches. Back returns to this suggested prerequisite order.'
+}else{
+row(node(tag('Start')+'JEE',null,[],'root','','root'))
+row(join(subs,(x,j)=>'<div class=cluster>'+node('<svg viewBox="-20 -20 40 40" stroke="currentColor" stroke-width="1.8" fill="none">'+icons[j]+'</svg>'+short(x),list.filter(a=>a.sub==x).length+' chapters',s==x?[]:[x],color(x)+' subject '+(s==x?'active':s?'muted':''),'root','s'+j)+'</div>'),'subjects')
+function years(x,j,init){return '<div class=cluster>'+join(['11','12'],z=>node((init?'<span class=yearLong>Class '+z+'</span><span class=yearShort>'+ (z=='11'?'XI':'XII')+'</span>':'Class '+z),list.filter(a=>a.sub==x&&a.year==z).length+' chapters',s==x&&y==z?[x]:[x,z],color(x)+(s==x&&y==z?' active':' more'),'s'+j,'y'+j+z))+'</div>'}
+if(!s){row(join(subs,(x,j)=>years(x,j,true)),'fork');hint='Tap a subject or class to explore.'}
+else{
+let j=subs.indexOf(s),set=list.filter(a=>a.sub==s&&a.year==y),groups=[...new Set(set.map(a=>a.group))]
+row(years(s,j,false),'fork');hint='Choose a class to see its branches.'
+if(y){row(join(groups,(x,h)=>node(x,set.filter(a=>a.group==x).length+' chapters',g==x?[s,y]:[s,y,x],g==x?'active':'more','y'+j+y,'g'+h)),grid(groups.length));hint='Choose a branch to reveal chapters.'}
+if(g&&!k){
+let chapters=set.filter(a=>a.group==g)
+row(join(chapters,(x,h)=>node(tag('Ch '+(h+1))+(done(x)?'✓ ':'')+x.name,count(x)+' / '+x.all.length+' topics',k==x.key?[s,y,g]:[s,y,g,x.key],k==x.key?'active':'more','g'+groups.indexOf(g),'c'+x.key)),grid(chapters.length));hint='Tap a chapter to branch into subtopics.'}
+if(k){
+let base=[s,y,g,k],choices=[d.a,d.b]
+if(k){
+row(node(d.name,'View all chapters',[s,y,g],'active','g'+groups.indexOf(g),'focus'))}
+let parent='focus'
+row(join([...choices,[]],(arr,z)=>{let value=z==2?'test':z;return node(z==2?'Checkpoint':z==0?'Basics':'Applications',z==2?(checks['pass'+k]?'✓ Passed':'1 question'):arr.length+' topics',b===value?base:[...base,value],b===value?'active':'more',parent,'b'+z)}))
+hint=`<button class=pill onclick="step(path,'${k}')">Study path to ${d.name} →</button>`
+if(b===0||b===1){
+let arr=choices[b]
+row(join(arr,(t,h)=>{let idx=(b?d.a.length:0)+h;return node(tag((idx+1)+' / '+d.all.length)+(checks[k+idx]?'✓ ':'')+t,'',i===idx?[...base,b]:[...base,b,idx],i===idx?'active':'more','b'+b,'t'+idx)}),grid(arr.length))
+if(i!=null){
+let nxt=list.filter(x=>x.req.some(r=>r.key==k&&r.i==i))
+box(tag('Topic '+(i+1)+' of '+d.all.length)+'<h2>'+d.all[i]+'</h2>'+ `<div class=flex><button class=action onclick="toggle('${k}',${i})">${checks[k+i]?'✓ Done · undo':'Mark complete'}</button><button class=pill onclick="nextTopic('${k}',${i})">${i+1==d.all.length?'Checkpoint':'Next topic'} →</button></div>`+(nxt.length?'<div class=links>Used in'+join(nxt,x=>`<button onclick="jump('${x.key}')">${x.name} →</button>`)+'</div>':''),arr.length>3?'gridEnd':'t'+i)
+}}
+if(b==='test'){
+let problem=problems[k]
+box(tag('End of chapter · '+d.name)+'<p>'+problem.q+'</p>'+(answer?'<p class=check>'+problem.a+'</p>'+ `<div class=flex><button class=action onclick="passed('${k}')">${checks['pass'+k]?'✓ Passed · undo':'I solved it'}</button><button class=pill onclick="jump('${k}')">Review</button></div>`:'<button class=action onclick="answer=true;render();tree.lastElementChild.scrollIntoView({behavior:motion(),block:\'nearest\'})">Reveal answer</button>'),'b2')
+if(checks['pass'+k]){
+let children=list.filter(x=>x.req.some(r=>r.key==k&&!r.opt))
+row(node(tag('Finish')+'✓ '+d.name,children.length?'Continue below':'Return to start',[],'finish','detail','finish'))
+if(children.length)row(join(children,x=>node(x.name,'Next chapter',[x.sub,x.year,x.group,x.key],'more','finish')),grid(children.length))
+}}
+
+}
+}}
+tree.innerHTML=out;$('#hint').innerHTML=hint;$('#score').textContent=list.filter(x=>checks['pass'+x.key]).length+' / '+list.length+' passed';$('#score').style.setProperty('--pct',100*list.filter(x=>checks['pass'+x.key]).length/list.length+'%');$('#foot').textContent=(saved?'':'Progress lasts for this session. ')+(target?'Suggested study order':'');$('#back').disabled=!trail.length;lines()
+if(!reduced.matches){
+let timing={duration:300,easing:'cubic-bezier(.2,.75,.25,1)'},num=0
+for(let el of tree.querySelectorAll('.node')){
+let was=before.get(el.id)
+if(was&&was[2]==el.textContent){
+let dx=was[0]-el.offsetLeft,dy=was[1]-el.offsetTop-el.closest('.level').offsetTop
+if(dx||dy)el.animate([{translate:dx+'px '+dy+'px'},{translate:'0 0'}],timing)
+}else el.animate([{opacity:0,translate:'0 -9px'},{opacity:1,translate:'0 0'}],{...timing,delay:Math.min(120,14*num++),fill:'backwards'})
+}
+$('#lines').animate([{opacity:.35},{opacity:1}],timing)
+}
+
+}
+function passed(k){checks['pass'+k]=!checks['pass'+k];storeProgress();render();tree.lastElementChild.scrollIntoView({behavior:motion(),block:'nearest'})}
+function lines(){
+document.documentElement.style.setProperty('--head',$('header').offsetHeight+'px');let svg=$('#lines'),rect=tree.getBoundingClientRect(),html='',prev
+svg.setAttribute('width',rect.width);svg.setAttribute('height',rect.height)
+function pos(e){let r=e.getBoundingClientRect();return {x:r.left-rect.left+r.width/2,y:r.top-rect.top,b:r.bottom-rect.top,l:r.left-rect.left,r:r.right-rect.left,m:r.top-rect.top+r.height/2}}
+function line(a,b,c,d,col){let mid=(b+d)/2;html+=`<path d="M${a} ${b} C${a} ${mid} ${c} ${mid} ${c} ${d}" fill="none" stroke="${col}" stroke-width="1.5"/>`}
+for(let row of tree.querySelectorAll('.level')){
+let elements=[...row.querySelectorAll('.node')],grid=row.classList.contains('grid'),center=rect.width/2,top=pos(row).y,edge='#484849'
+for(let el of elements){let from=el.dataset.from;if(!from)continue
+let a=from=='gridEnd'?prev:pos(document.getElementById(from)),p=pos(el),style=getComputedStyle(el),col=style.getPropertyValue('--edge').trim()||'#484849'
+if(el.classList.contains('active')||from=='gridEnd')col=style.getPropertyValue('--color').trim()||col
+if(grid){if(el==elements[0])line(a.x,a.b,center,top,col)
+let end=p.x<center?p.r:p.l
+html+=`<path d="M${center} ${p.m} H${end}" stroke="${col}" stroke-width="2"/>`
+edge=style.getPropertyValue('--edge').trim()||edge
+}else line(a.x,a.b,p.x,p.y,col)
+}
+if(grid){let bot=pos(elements.at(-1)).m;line(center,top,center,bot,edge);let picked=row.querySelector('.active');if(picked){let start=pos(picked).m;line(center,start,center,bot,getComputedStyle(picked).getPropertyValue('--color'))}prev={x:center,b:bot}}
+}
+svg.innerHTML=html}
+function lookup(mode=false){which=mode;$('#title').textContent=mode?'Pick your endpoint':'Find any branch';$('#q').placeholder=mode?'Target chapter':'Chapter or subtopic';$('#q').value='';find();dlg.showModal();dlg.scrollTop=0;$('#q').focus()}
+function find(){let norm=t=>t.toLowerCase().replace(/[^a-z0-9]/g,''),q=norm($('#q').value),res=[]
+for(let x of list){if(norm(x.name).includes(q))res.push([x,null]);if(q&&!which)x.all.forEach((t,i)=>{if(norm(t).includes(q))res.push([x,i])})}
+$('#results').innerHTML=join(res,([x,i])=>`<button class=result onclick="${which?"step(path,'"+x.key+"')":"jump('"+x.key+"',"+i+")"}">${i==null?x.name:x.all[i]}<small>${x.sub} · Class ${x.year} · ${i==null?x.group:x.name}</small></button>`)||'No match. Try a shorter keyword.'}
+$('#q').oninput=find;window.onresize=lines;document.addEventListener('keydown',e=>{if(dlg.open)return;if(e.key=='Escape')undo();if(e.key=='/'&&!e.ctrlKey&&!e.metaKey){e.preventDefault();lookup()}});render()
+</script></html>
